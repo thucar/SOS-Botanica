@@ -5,27 +5,36 @@ import DiagnosticTerminal from './components/DiagnosticTerminal';
 import SpecimenProfile from './components/SpecimenProfile';
 import VisualArchive from './components/VisualArchive';
 
+export type ViewState = 'index' | 'diagnostic' | { type: 'archive'; id: number } | { type: 'profile'; id: number };
+
 export default function App() {
-  const [currentView, setCurrentView] = useState('index');
+  const [currentView, setCurrentView] = useState<ViewState>('index');
 
-  // Some views are completely fullscreen or have independent layouts
+  const navigate = (view: ViewState) => setCurrentView(view);
+
   if (currentView === 'diagnostic') {
-    return <DiagnosticTerminal onBack={() => setCurrentView('index')} />;
+    return <DiagnosticTerminal onBack={() => navigate('index')} />;
   }
 
-  if (currentView === 'profile') {
-    return <SpecimenProfile onBack={() => setCurrentView('index')} onViewArchive={() => setCurrentView('archive')} />;
+  if (typeof currentView === 'object' && currentView.type === 'profile') {
+    return (
+      <SpecimenProfile 
+        specimenId={currentView.id} 
+        onBack={() => navigate('index')} 
+        onViewArchive={() => navigate({ type: 'archive', id: currentView.id })} 
+      />
+    );
   }
 
-  // The rest share the Sidebar
   return (
     <div className="flex flex-row h-screen w-full bg-background-light overflow-hidden text-text">
-       <Sidebar currentView={currentView} setCurrentView={setCurrentView} />
+       <Sidebar currentView={currentView} setCurrentView={navigate} />
        <div className="flex-1 flex flex-col overflow-hidden h-full">
-          {currentView === 'index' && <GreenhouseIndex onNavigate={setCurrentView} />}
-          {currentView === 'archive' && <VisualArchive />}
+          {currentView === 'index' && <GreenhouseIndex onNavigate={navigate} />}
+          {typeof currentView === 'object' && currentView.type === 'archive' && (
+            <VisualArchive specimenId={currentView.id} />
+          )}
        </div>
     </div>
   );
 }
-

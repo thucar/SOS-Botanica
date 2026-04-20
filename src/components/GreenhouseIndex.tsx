@@ -1,48 +1,34 @@
 import { Plus, Microscope, Trees, AlertTriangle, Heart, ListChecks, Droplets, FlaskConical, Sun, Scissors } from 'lucide-react';
 import { motion } from 'motion/react';
+import { useEffect, useState } from 'react';
+import { api } from '../api';
 
-export default function GreenhouseIndex({ onNavigate }: { onNavigate: (view: string) => void }) {
-  const specimens = [
-    {
-      id: 1,
-      name: 'Monstera Deliciosa',
-      commonName: 'Swiss Cheese Plant',
-      status: 'OPTIMAL',
-      actionText: 'Next Action: Tomorrow',
-      ActionIcon: Droplets,
-      image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBWz9jwTcrj7s6xSQByBBFzaTHjZXZJFDgIRdH88jAtkWS0nLvCGkTa_TH2eIeZfA3Slh8SphqhvCwa2Lr91i0O1yuUJrtd2OfKCEOqDyOqzgzhoKszFGxtJbMIE1qrMz4V7ewSIsEUUF3jBrq0T5gQ5rPzZ098rAW77QQan_TaD1chD32iMLAreq9ULeHURk8Ds4hNy4R2EmWY4m9m3NtXFZlAzX4h5cqvvMjXyYlM0L7BJ4wocM9astylyXkmFhHCV5v6U-FWlfg',
-    },
-    {
-      id: 2,
-      name: 'Ficus Lyrata',
-      commonName: 'Fiddle Leaf Fig',
-      status: 'CRITICAL',
-      actionText: 'Action: Inspect Root Rot',
-      ActionIcon: FlaskConical,
-      image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCP2KRwzQ3PkN9RHnQtjLKw8PdlmqU8IihO9lRYatzSQy_22qvv8J6Ke2ZbqdMdjsaH_mC3wlqCCjWpQFirzpYTlzqZWOb1adD1jq5_cDmKLj8PHXzQWwSyokEoZ6-RVjbzGdxbgsW0aQyJZk7CXQQWP0vY7XLwZt_bnnbQMIItnkKzJ_GMQe60NVUtvWgMmLA9_B78Xd5Smkw_DgKNdLBT4deDJRkiXXg6keOoxzNsiUX-YZdjXDSrbyCl4Fq5jQCNg4uhxCv5z_U',
-    },
-    {
-      id: 3,
-      name: 'Sansevieria Trifasciata',
-      commonName: 'Snake Plant',
-      status: 'MARGINAL',
-      actionText: 'Next Action: in 4 Days',
-      ActionIcon: Sun,
-      image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuB8lvmdKUhVBK61GuPPiWZkoh2TLSYPV3BwbdBoB3PRRvkAQjX312ppE9RZDGNZCO39C5M8B9LJjuKZqbP07HCnJ_TaAtg6ZokpZU9ta29CEjU3TadREeD89FxfMBIPrvpOXO6SX9gjVfsUIEO8hKjqsREKM5mT11r5ha06uTk2U9EAY3nxcV4QQ9jvULkwC6JKQdxmAe9ZXprNf8bFZiRBqQHekNadMWUoyZEtiEZP7oR2BxbPwAQkjKSCPAsXFu9YvT0Sg3dnYRc',
-    },
-    {
-      id: 4,
-      name: 'Epipremnum Aureum',
-      commonName: 'Golden Pothos',
-      status: 'OPTIMAL',
-      actionText: 'Next Action: Prune in 2 wks',
-      ActionIcon: Scissors,
-      image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuACQ0DHOIUB7sjau9GlZDK6uHRMwChFkRPUI7Di0qiQyunuiJHcLm0ex9og9bdZJ1IFkH0o5DEvO0ZHTF7PSPbIaKzGWm-U1WS5SntrpWjhB6zuIldeVFtaxJ1ti3nz7NfEdWaybmVrdmtFzeahGwQn52JOrvS5Q9kTyZOJWIetHOxkb76Lf788ZAMtZJys62-X5Zb6wGZZ0dTcRBOazHFlRy6AbGBZlosPGCRnIhgpd64kWlTUrOlitwV_ZVfzOelChbMZHcpqyYA',
-    }
-  ];
+export default function GreenhouseIndex({ onNavigate }: { onNavigate: (view: any) => void }) {
+  const [specimens, setSpecimens] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const loadData = async () => {
+      try {
+        const data = await api.getSpecimens();
+        setSpecimens(data.map((s: any) => ({
+          ...s,
+          ActionIcon: Trees, // Fallback
+          image: s.image_path || 'https://via.placeholder.com/40.0'
+        })));
+      } catch (e) {
+        console.error("Failed to load specimens", e);
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadData();
+  }, []);
+
+  if (loading) return <div className="p-10 text-white">Loading greenhouse feed...</div>;
 
   return (
-    <div className="flex flex-col h-full w-full">
+
       <header className="h-20 flex items-center justify-between px-10 bg-[#050505] border-b border-border flex-shrink-0 z-10 sticky top-0">
         <h1 className="text-xl font-light text-white tracking-wide">Botanical Lab / <span className="text-muted">Greenhouse Index</span></h1>
         <div className="flex items-center gap-4">
@@ -102,7 +88,7 @@ export default function GreenhouseIndex({ onNavigate }: { onNavigate: (view: str
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: idx * 0.1 }}
               key={specimen.id}
-              onClick={() => onNavigate('profile')}
+              onClick={() => onNavigate({ type: 'profile', id: specimen.id })}
               className="stat-card rounded-2xl flex flex-col group cursor-pointer overflow-hidden transition-transform hover:-translate-y-1"
             >
               <div className="relative h-48 border-b border-border overflow-hidden bg-neutral-900">
